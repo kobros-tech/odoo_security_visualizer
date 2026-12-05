@@ -17,21 +17,22 @@ Permissions & Access Rule Visualizer
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-kobros--tech%2Fodoo_security_visualizer-lightgray.png?logo=github
-    :target: https://github.com/kobros-tech/odoo_security_visualizer/tree/18.0/security_visualizer
+    :target: https://github.com/kobros-tech/odoo_security_visualizer/tree/20.0/security_visualizer
     :alt: kobros-tech/odoo_security_visualizer
 
 |badge1| |badge2| |badge3|
 
 This module provides a comprehensive security visualization and
 debugging tool for Odoo. It makes Odoo's complex security system
-(``ir.model.access`` and ``ir.rule``) understandable and debuggable.
+(``ir.access``, which replaces ``ir.model.access`` and ``ir.rule``)
+understandable and debuggable.
 
 **Problem**
 
 Odoo's security system is powerful but notoriously difficult to
 understand and debug:
 
-- Access rules are invisible and complex
+- Permissions, restrictions and their domains are invisible and complex
 - Debugging security is painful
 - Small mistakes cause major data leaks or access blocks
 - No clear way to answer "Why can't user X access record Y?"
@@ -44,9 +45,10 @@ This module provides:
 2. **Access Matrix** - Visual grid showing user × model × operation
    permissions
 3. **Rule Explainer** - Step-by-step breakdown of security checks
+   (permissions, restrictions and their domains)
 4. **Safe Simulation** - Test access as any user without risk
-5. **Multi-Company Analysis** - Understand company-specific security
-   rules
+5. **Multi-Company Analysis** - Understand company-specific access
+   entries
 6. **Role-Based Access** - Analyze access through user roles (requires
    base_user_role module)
 
@@ -83,7 +85,7 @@ instance uses multiple companies:
 - **No additional configuration needed**
 - Analysis automatically detects models with ``company_id`` fields
 - Shows which companies each user belongs to
-- Identifies company-specific record rules
+- Identifies company-specific access entries
 
 Role-Based Access (Optional)
 ----------------------------
@@ -151,23 +153,28 @@ Quick Analysis
 Understanding the Analysis
 --------------------------
 
-**Step 1: Model-Level Access (ACL)**
+**Step 1: Model-Level Access (permissions)**
 
-Shows the ``ir.model.access`` entries that apply to the user:
+Shows the ``ir.access`` permissions (entries with a group) that apply to
+the user:
 
-- Which entries grant each operation
-- Which entries apply but do not grant it. Access rules are additive: an
-  entry that does not grant a permission never revokes what another
-  entry grants, so this is information, not a conflict
-- The operation is denied only when no applicable entry grants it
+- Which permissions cover each operation
+- Which permissions apply but do not cover it. Permissions are additive:
+  a permission that does not cover an operation never revokes what
+  another one grants, so this is information, not a conflict
+- The operation is denied only when no applicable permission covers it.
+  A restriction (entry without group) never grants access
 
-**Step 2: Record Rules**
+**Step 2: Record-Level Conditions**
 
-Shows ``ir.rule`` domain filters:
+Shows the domains of the ``ir.access`` entries applying to the
+operation:
 
-- **Global rules** (no groups): ALL must be satisfied - AND logic
-- **Group rules**: ANY can grant access - OR logic
-- Displays actual domain syntax for each rule
+- **Restrictions** (no group, apply to every user): ALL must be
+  satisfied - AND logic
+- **Permissions** (user's groups): ANY can grant access - OR logic. A
+  permission without domain covers all the records
+- Displays the actual domain syntax of each entry
 
 **Step 3: Simulation Result**
 
@@ -185,21 +192,21 @@ Multi-Company Security Analysis
 1. Open **Security Visualizer**
 2. Use the multi-company analysis feature (via RPC methods)
 3. View which companies a user can access data from
-4. See company-related record rules
+4. See company-related access entries
 
 The analysis shows:
 
 - User's assigned companies
 - Current active company
 - Models with company_id field
-- Company-specific record rules
+- Company-specific access entries
 - Which companies grant access to records
 
 **Company Access Matrix**
 
 For each company and model, the read access to the records of that
-company is evaluated for the user (company membership, access rights and
-record rules), and the records of the company are counted both as they
+company is evaluated for the user (company membership, permissions and
+restrictions), and the records of the company are counted both as they
 exist and as the user sees them, with that company as the only active
 company.
 
@@ -247,7 +254,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/kobros-tech/odoo_security_visualizer/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/kobros-tech/odoo_security_visualizer/issues/new?body=module:%20security_visualizer%0Aversion:%2018.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/kobros-tech/odoo_security_visualizer/issues/new?body=module:%20security_visualizer%0Aversion:%2020.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -285,6 +292,6 @@ Current maintainer:
 
 |maintainer-kobros-tech| 
 
-This module is part of the `kobros-tech/odoo_security_visualizer <https://github.com/kobros-tech/odoo_security_visualizer/tree/18.0/security_visualizer>`_ project on GitHub.
+This module is part of the `kobros-tech/odoo_security_visualizer <https://github.com/kobros-tech/odoo_security_visualizer/tree/20.0/security_visualizer>`_ project on GitHub.
 
 You are welcome to contribute.

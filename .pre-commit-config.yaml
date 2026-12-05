@@ -37,7 +37,7 @@ repos:
       - id: oca-gen-addon-readme
         args:
           - --addons-dir=.
-          - --branch=18.0
+          - --branch=20.0
           - --org-name=kobros-tech
           - --repo-name=odoo_security_visualizer
           - --if-source-changed
