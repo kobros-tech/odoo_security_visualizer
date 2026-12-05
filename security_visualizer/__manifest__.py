@@ -6,9 +6,9 @@
     "version": "20.0.1.0.0",
     "category": "Tools",
     "summary": "Visualize and debug Odoo security rules and access permissions",
-    "author": "Kobros-Tech, Odoo Community Association (OCA)",
+    "author": "Kobros-Tech",
     "maintainers": ["kobros-tech"],
-    "website": "https://github.com/OCA/server-tools",
+    "website": "https://github.com/kobros-tech/odoo_security_visualizer/tree/18.0",
     "license": "AGPL-3",
     "depends": [
         "base",
