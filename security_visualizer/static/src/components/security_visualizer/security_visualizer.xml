@@ -3,9 +3,10 @@
 License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <templates xml:space="preserve">
 
-    <t t-name="security_visualizer.SecurityVisualizer">
+    <t t-name="security_visualizer.SecurityVisualizer" owl="1">
         <div class="o_action">
             <div class="o_content p-3">
+
                 <!-- Header with navigation tabs -->
                 <div class="card mb-3">
                     <div class="card-header">
@@ -173,6 +174,7 @@ License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </t>

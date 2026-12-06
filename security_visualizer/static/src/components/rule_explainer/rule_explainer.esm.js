@@ -14,12 +14,6 @@ import { StepCard } from '../step_card/step_card.esm';
 import { Verdict, toVerdict } from '../verdict/verdict.esm';
 
 export class RuleExplainer extends Component {
-  static template = 'security_visualizer.RuleExplainer';
-  static components = { StepCard, Verdict };
-  static props = {
-    analysisResult: { type: Object },
-  };
-
   formatDomain(domain) {
     if (typeof domain === 'string') {
       return domain;
@@ -56,7 +50,7 @@ export class RuleExplainer extends Component {
   }
 
   get operationLabels() {
-    return getOperationLabels();
+    return getOperationLabels(this.env._t);
   }
 
   get operationShortLabels() {
@@ -125,3 +119,9 @@ export class RuleExplainer extends Component {
     return Boolean(opRules && opRules.rules && opRules.rules.length);
   }
 }
+
+RuleExplainer.template = 'security_visualizer.RuleExplainer';
+RuleExplainer.components = { StepCard, Verdict };
+RuleExplainer.props = {
+  analysisResult: { type: Object },
+};

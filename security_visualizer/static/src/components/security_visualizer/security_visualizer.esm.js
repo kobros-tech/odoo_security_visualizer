@@ -7,10 +7,8 @@
 import { Component, onWillStart, useState } from '@odoo/owl';
 import { AutoComplete } from '@web/core/autocomplete/autocomplete';
 import { KeepLast } from '@web/core/utils/concurrency';
-import { _t } from '@web/core/l10n/translation';
-import { TagsList } from '@web/core/tags_list/tags_list';
+import { TagsList } from '@web/views/fields/many2many_tags/tags_list';
 import { registry } from '@web/core/registry';
-import { user } from '@web/core/user';
 import { useDebounced } from '@web/core/utils/timing';
 import { useService } from '@web/core/utils/hooks';
 import { AccessMatrix } from '../access_matrix/access_matrix.esm';
@@ -18,17 +16,10 @@ import { RuleExplainer } from '../rule_explainer/rule_explainer.esm';
 import { OPERATIONS, useSelection } from '../../utils.esm';
 
 export class SecurityVisualizer extends Component {
-  static template = 'security_visualizer.SecurityVisualizer';
-  static components = {
-    AutoComplete,
-    TagsList,
-    RuleExplainer,
-    AccessMatrix,
-  };
-
   setup() {
     this.orm = useService('orm');
     this.notification = useService('notification');
+    this.user = useService('user');
 
     // Only the answer of the latest request is kept, so that quickly
     // changing the filters can never display an outdated result.
@@ -62,19 +53,23 @@ export class SecurityVisualizer extends Component {
     // AutoComplete components think that their props changed.
     this.userSources = [
       {
-        placeholder: _t('Loading...'),
+        placeholder: this.env._t('Loading...'),
         options: this.searchUsers.bind(this),
       },
     ];
     this.modelSources = [
       {
-        placeholder: _t('Loading...'),
+        placeholder: this.env._t('Loading...'),
         options: this.searchModels.bind(this),
       },
     ];
 
     onWillStart(async () => {
-      const [currentUser] = await this.orm.read('res.users', [user.userId], ['name']);
+      const [currentUser] = await this.orm.read(
+        'res.users',
+        [this.user.userId],
+        ['name']
+      );
       this.state.selectedUser = { id: currentUser.id, name: currentUser.name };
     });
   }
@@ -87,7 +82,7 @@ export class SecurityVisualizer extends Component {
     }
     return [
       {
-        label: _t('No records'),
+        label: this.env._t('No records'),
         classList: 'o_m2o_no_result',
         unselectable: true,
       },
@@ -206,7 +201,7 @@ export class SecurityVisualizer extends Component {
       };
     } catch (error) {
       this.state.analysisResult = null;
-      this.notifyError(_t('Analysis failed'), error);
+      this.notifyError(this.env._t('Analysis failed'), error);
     } finally {
       if (requestId === this.analysisRequestId) {
         this.state.isAnalyzing = false;
@@ -274,7 +269,7 @@ export class SecurityVisualizer extends Component {
       this.state.matrixData = matrixData;
     } catch (error) {
       this.state.matrixData = null;
-      this.notifyError(_t('Failed to load the access matrix'), error);
+      this.notifyError(this.env._t('Failed to load the access matrix'), error);
     } finally {
       if (requestId === this.matrixRequestId) {
         this.state.isLoadingMatrix = false;
@@ -282,5 +277,13 @@ export class SecurityVisualizer extends Component {
     }
   }
 }
+
+SecurityVisualizer.template = 'security_visualizer.SecurityVisualizer';
+SecurityVisualizer.components = {
+  AutoComplete,
+  TagsList,
+  RuleExplainer,
+  AccessMatrix,
+};
 
 registry.category('actions').add('security_visualizer', SecurityVisualizer);

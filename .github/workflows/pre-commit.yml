@@ -3,11 +3,11 @@ name: pre-commit
 on:
   push:
     branches:
-      - "18.0"
-      - "18.0-ocabot-*"
+      - "16.0"
+      - "16.0-ocabot-*"
   pull_request:
     branches:
-      - "18.0*"
+      - "16.0*"
 
 jobs:
   pre-commit:

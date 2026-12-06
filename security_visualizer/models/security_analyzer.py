@@ -365,21 +365,17 @@ class SecurityAnalyzer(models.AbstractModel):
                 allowed_company_ids=allowed_company_ids
             )
 
-            # Odoo 18: ``has_access`` on an empty recordset only evaluates the
-            # model-level ACL, ``check_access`` then evaluates ACL and record
-            # rules on the record.
-            if not record_as_user.browse().has_access(operation):
+            try:
+                record_as_user.check_access_rights(operation)
+            except AccessError as e:
                 return {
                     "has_access": False,
-                    "explanation": _(
-                        "Model-level access denied for the '%s' operation."
-                    )
-                    % operation,
+                    "explanation": _("Model-level access denied: %s") % str(e),
                     "error": "model_access_denied",
                 }
 
             try:
-                record_as_user.check_access(operation)
+                record_as_user.check_access_rule(operation)
             except AccessError as e:
                 return {
                     "has_access": False,

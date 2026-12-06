@@ -3,7 +3,7 @@
 License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <templates xml:space="preserve">
 
-    <t t-name="security_visualizer.StepCard">
+    <t t-name="security_visualizer.StepCard" owl="1">
         <div class="card mb-3">
             <div
                 class="card-header d-flex align-items-center cursor-pointer user-select-none"
@@ -14,9 +14,7 @@ License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
                     t-att-class="state.open ? 'fa-chevron-down' : 'fa-chevron-right'"
                 />
                 <i t-if="props.icon" class="fa me-2" t-att-class="props.icon" />
-                <h6 class="mb-0">
-                    <t t-slot="title" />
-                </h6>
+                <h6 class="mb-0"><t t-slot="title" /></h6>
                 <span t-if="props.slots.badges" class="ms-auto d-flex gap-1">
                     <t t-slot="badges" />
                 </span>

@@ -30,4 +30,5 @@ License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
         sequence="20"
         groups="base.group_system"
     />
+
 </odoo>

@@ -35,7 +35,7 @@ To run pre-commit checks manually:
 pre-commit run --all-files
 
 # Run on files changed since the main branch
-pre-commit run --from-ref origin/18.0 --to-ref HEAD
+pre-commit run --from-ref origin/16.0 --to-ref HEAD
 
 # Run a specific hook
 pre-commit run black --all-files
@@ -120,4 +120,4 @@ prettier --write "**/*.{xml,yml,yaml,json,md}"
 
 ## Code Quality Standards
 
-This configuration ensures code quality, consistency, and license compliance for Odoo 18.0 private modules. It is based on OCA best practices but adapted for private customer development.
+This configuration ensures code quality, consistency, and license compliance for Odoo 16.0 private modules. It is based on OCA best practices but adapted for private customer development.
