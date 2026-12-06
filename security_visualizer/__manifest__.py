@@ -8,7 +8,7 @@
     "summary": "Visualize and debug Odoo security rules and access permissions",
     "author": "Kobros-Tech",
     "maintainers": ["kobros-tech"],
-    "website": "https://github.com/kobros-tech/odoo_security_visualizer/tree/18.0",
+    "website": "https://github.com/kobros-tech/odoo_security_visualizer/tree/20.0",
     "license": "AGPL-3",
     "depends": [
         "base",

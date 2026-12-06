@@ -2,17 +2,19 @@
  * License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
  */
 
-import { Component, onWillStart, proxy } from '@odoo/owl';
+import { Component, onWillStart, proxy, usePlugin } from '@odoo/owl';
 import { OPERATIONS, useSelection } from '../../utils.esm';
 import { AccessMatrix } from '../access_matrix/access_matrix.esm';
 import { AutoComplete } from '@web/core/autocomplete/autocomplete';
+import { BadgeTag } from '@web/core/tags_list/badge_tag';
 import { KeepLast } from '@web/core/utils/concurrency';
+import { NotificationPlugin } from '@web/core/notifications/notification_plugin';
+import { ORM } from '@web/core/orm_plugin';
 import { RuleExplainer } from '../rule_explainer/rule_explainer.esm';
 import { TagsList } from '@web/core/tags_list/tags_list';
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { useDebounced } from '@web/core/utils/timing';
-import { useService } from '@web/core/utils/hooks';
 import { user } from '@web/core/user';
 
 export class SecurityVisualizer extends Component {
@@ -20,14 +22,16 @@ export class SecurityVisualizer extends Component {
   static components = {
     AutoComplete,
     TagsList,
+    BadgeTag,
     RuleExplainer,
     AccessMatrix,
   };
 
-  setup() {
-    this.orm = useService('orm');
-    this.notification = useService('notification');
+  // Odoo 20: plugins replace the services
+  orm = usePlugin(ORM);
+  notification = usePlugin(NotificationPlugin);
 
+  setup() {
     // Only the answer of the latest request is kept, so that quickly
     // changing the filters can never display an outdated result.
     this.analysisKeepLast = new KeepLast();
@@ -61,13 +65,31 @@ export class SecurityVisualizer extends Component {
     this.userSources = [
       {
         placeholder: _t('Loading...'),
-        options: this.searchUsers.bind(this),
+        options: (request) => this.searchUsers(request, this.onUserSelected.bind(this)),
       },
     ];
+
     this.modelSources = [
       {
         placeholder: _t('Loading...'),
-        options: this.searchModels.bind(this),
+        options: (request) =>
+          this.searchModels(request, this.onModelSelected.bind(this)),
+      },
+    ];
+
+    this.matrixUserSources = [
+      {
+        placeholder: _t('Loading...'),
+        options: (request) =>
+          this.searchUsers(request, this.onMatrixUserSelected.bind(this)),
+      },
+    ];
+
+    this.matrixModelSources = [
+      {
+        placeholder: _t('Loading...'),
+        options: (request) =>
+          this.searchModels(request, this.onMatrixModelSelected.bind(this)),
       },
     ];
 
@@ -92,36 +114,50 @@ export class SecurityVisualizer extends Component {
     ];
   }
 
-  async searchUsers(request) {
+  async searchUsers(request, onSelect) {
     const results = await this.orm.call('res.users', 'name_search', [], {
       name: request,
       limit: 8,
     });
+
     return this.withNoResult(
-      results.map(([id, name]) => ({
-        userId: id,
-        name,
-        label: name,
-      }))
+      results.map(([id, name]) => {
+        const option = {
+          userId: id,
+          name,
+          label: name,
+        };
+        return {
+          ...option,
+          onSelect: () => onSelect(option),
+        };
+      })
     );
   }
 
-  async searchModels(request) {
-    // Search both on the label and on the technical name (sale.order)
+  async searchModels(request, onSelect) {
     const domain = request
       ? ['|', ['name', 'ilike', request], ['model', 'ilike', request]]
       : [];
+
     const models = await this.orm.searchRead('ir.model', domain, ['name', 'model'], {
       limit: 8,
       order: 'name',
     });
+
     return this.withNoResult(
-      models.map((model) => ({
-        modelId: model.id,
-        name: model.name,
-        technical: model.model,
-        label: `${model.name} (${model.model})`,
-      }))
+      models.map((model) => {
+        const option = {
+          modelId: model.id,
+          name: model.name,
+          technical: model.model,
+          label: `${model.name} (${model.model})`,
+        };
+        return {
+          ...option,
+          onSelect: () => onSelect(option),
+        };
+      })
     );
   }
 
