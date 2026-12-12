@@ -257,7 +257,7 @@ Credits
 Authors
 -------
 
-* Kobros-Tech
+* KOBROS-TECH LTD
 
 Contributors
 ------------
