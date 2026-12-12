@@ -1,4 +1,4 @@
-# Copyright 2026 Kobros-Tech Ltd (http://kobros-tech.com).
+# Copyright 2026 KOBROS-TECH LTD (http://kobros-tech.com).
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 {
@@ -6,7 +6,7 @@
     "version": "20.0.1.0.0",
     "category": "Tools",
     "summary": "Visualize and debug Odoo security rules and access permissions",
-    "author": "Kobros-Tech",
+    "author": "KOBROS-TECH LTD",
     "maintainers": ["kobros-tech"],
     "website": "https://github.com/kobros-tech/odoo_security_visualizer/tree/20.0",
     "license": "AGPL-3",
